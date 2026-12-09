@@ -22,3 +22,15 @@ assert.equal(summarizeRegion(data, 'Kalmar', '2026-09-30').total, null);
 assert.equal(summarizeRegion(data, 'Kalmar', '2026-10-01').total, 1);
 assert.equal(summarizeRegion(data, 'Jönköping', '2026-10-03').total, null);
 console.log('Regional summaries, historical cutoff, explicit zero and missing-date gaps verified.');
+
+const multiple = {
+  ...data, regions: ['Kalmar', 'Östergötland'],
+  diagnoses: [...data.diagnoses,
+    { date: '2026-10-01', region: 'Östergötland', outpatient: 3, inpatient: 0, total: 3 },
+    { date: '2026-10-02', region: 'Östergötland', outpatient: 4, inpatient: 1, total: 5 },
+  ],
+};
+assert.deepEqual(dailySeries(multiple, 'All regions', 'total', '2026-10-01', '2026-10-04', false).map((p) => p.count), [4, null, null, null]);
+assert.deepEqual(dailySeries(multiple, 'All regions', 'total', '2026-10-01', '2026-10-04', true).map((p) => p.count), [4, 5, null, null]);
+assert.equal(dailySeries(multiple, 'All regions', 'total', '2026-10-01', '2026-10-02', true)[1].count, null);
+console.log('All-region sums require every region; trailing missing regions and future rows are never zero-filled.');

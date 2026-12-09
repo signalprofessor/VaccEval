@@ -3,6 +3,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import RegionalCovidPanel from './RegionalCovidPanel';
 import RegionSymbols from './RegionSymbols';
+import VaccinationPanel from './VaccinationPanel';
+import { vaccinationAt, type VaccinationData } from './vaccination-data';
 import RegionalCovidExplorer from './RegionalCovidExplorer';
 import ExploreSourceSelect, { type ExploreMode } from './ExploreSourceSelect';
 import type { RegionalCovid, RegionalHealth } from './regional-covid-data';
@@ -58,20 +60,6 @@ type WWData = {
   regions: string[];
   pathogens: string[];
   series: WWDatum[];
-};
-type VaccinationRecord = {
-  region: string;
-  ageGroup: string;
-  count: number;
-  percent: number;
-};
-type VaccinationData = {
-  meta: { generatedAt: string; scope: string };
-  snapshots: {
-    snapshotDate: string;
-    sourceUpdatedAt: string;
-    records: VaccinationRecord[];
-  }[];
 };
 type MortalityDatum = {
   week: string;
@@ -392,6 +380,8 @@ function MonitorView({
   regionalCovid,
   regionalError,
   regionalHealth,
+  monitorDate,
+  region,
 }: {
   clinical: ClinicalData;
   ww: WWData;
@@ -402,29 +392,13 @@ function MonitorView({
   regionalCovid: RegionalCovid | null;
   regionalError: string | null;
   regionalHealth: RegionalHealth | null;
+  monitorDate: string;
+  region: string;
 }) {
-  const monitorMin = [
-      cases.meta.dateRange[0],
-      ww.meta.dateRange[0],
-      mortality.meta.dateRange[0],
-      clinical.meta.dateRange[0],
-    ].sort().at(-1)!,
-    monitorMax = [
-      regionalCovid?.meta.dateRange[1] || '',
-      cases.meta.dateRange[1],
-      ww.meta.dateRange[1],
-      mortality.meta.dateRange[1],
-      vaccination.snapshots.at(-1)!.snapshotDate,
-    ].sort().at(-1)!,
-    [monitorDate, setMonitorDate] = useState(monitorMax);
-  const previousMonitorMax = useRef(monitorMax);
-  useEffect(() => {
-    const previous = previousMonitorMax.current;
-    setMonitorDate((date) => date === previous ? monitorMax : date);
-    previousMonitorMax.current = monitorMax;
-  }, [monitorMax]);
+  const visibleRegions = cases.regions.filter((name) => region === 'All regions' || name === region);
+  const monitorMax = [regionalCovid?.meta.dateRange[1] || '', cases.meta.dateRange[1], ww.meta.dateRange[1], mortality.meta.dateRange[1], vaccination.snapshots.at(-1)!.snapshotDate].sort().at(-1)!;
   const virusOverview = clinical.regions
-    .filter((r) => r !== 'All regions')
+    .filter((r) => r !== 'All regions' && (region === 'All regions' || r === region))
     .map((region) => {
       const end =
           clinical.series
@@ -457,10 +431,10 @@ function MonitorView({
       };
     });
   const clinicalEnd = clinical.series.filter((d) => d.date <= monitorDate).map((d) => d.date).sort().at(-1) || clinical.meta.dateRange[0];
-  const vaccine = vaccination.snapshots.filter((d) => d.snapshotDate <= monitorDate).at(-1);
+  const vaccine = vaccinationAt(vaccination, monitorDate);
   const mortalityLatest = mortality.series.filter((d) => d.date <= monitorDate).map((d) => d.date).sort().at(-1) || mortality.meta.dateRange[0];
   const mortalityCards = mortality.series
-    .filter((d) => d.date === mortalityLatest)
+    .filter((d) => d.date === mortalityLatest && (region === 'All regions' || d.region === region))
     .map((latest) => {
       const history = mortality.series.filter(
         (d) => d.region === latest.region && d.date < mortalityLatest,
@@ -476,7 +450,7 @@ function MonitorView({
     });
   const caseLatest = cases.series.filter((d) => d.date <= monitorDate).map((d) => d.date).sort().at(-1) || cases.meta.dateRange[0];
   const wwLatest = ww.series.filter((d) => d.date <= monitorDate).map((d) => d.date).sort().at(-1) || ww.meta.dateRange[0];
-  const caseOverview = cases.regions.map((region) => ({
+  const caseOverview = visibleRegions.map((region) => ({
     region,
     viruses: cases.pathogens.map((pathogen) => {
       const current = cases.series.find(
@@ -552,14 +526,7 @@ function MonitorView({
   );
   const unavailableSources = sources.filter((source) => sourceWarning(source.id));
   return (
-    <section className="monitor-workspace">
-      <div className="monitor-replay">
-        <label>
-          Historical monitor date
-          <input type="date" min={monitorMin} max={monitorMax} value={monitorDate} onChange={(event) => setMonitorDate(event.target.value)} />
-        </label>
-        <span>Each panel uses the latest observation available on or before this date.</span>
-      </div>
+    <section className={`monitor-workspace ${region !== 'All regions' ? 'monitor-region-single' : ''}`}>
       <div className="monitor-layout">
         <div className="monitor-main">
           <div className="monitor-column monitor-clinical-column">
@@ -703,15 +670,13 @@ function MonitorView({
               <div>
                 <strong>Current alerts paused</strong>
                 <p>
-                  The clinical snapshot ends {dateLabel(clinicalEnd)}.
-                  Historical percentages remain visible when both seven-day
-                  periods contain at least 10 cases; low-count comparisons
-                  are marked N/A.
+                  Snapshot ends {dateLabel(clinicalEnd)}. Historical comparisons require at least 10 cases in both weeks.
                 </p>
               </div>
             </div> : <div className="warning-list">{clinicalAlerts.length ? clinicalAlerts.map((alert) => <div className="warning-item" key={`${alert.region}-${alert.pathogen}`}><i className={alert.change! > .5 ? 'red' : 'yellow'}></i><span><strong>{alert.pathogen}</strong><small>{alert.region}</small></span><b>{alert.change! > .5 ? 'Red' : 'Yellow'} · +{(alert.change! * 100).toFixed(0)}%</b></div>) : <div className="empty-warning"><ShieldCheck size={16}/>No increases above the alert thresholds</div>}</div>}
           </section>
-          <RegionalCovidPanel data={regionalCovid} date={monitorDate} error={regionalError} health={regionalHealth} />
+          <RegionalCovidPanel data={regionalCovid} date={monitorDate} error={regionalError} health={regionalHealth} regionFilter={region} />
+          <VaccinationPanel data={vaccination} date={monitorDate} regions={visibleRegions} />
           </div>
         </div>
         <aside className="source-panel">
@@ -1374,8 +1339,24 @@ export default function Home() {
     [regionalCovid, setRegionalCovid] = useState<RegionalCovid | null>(null),
     [regionalError, setRegionalError] = useState<string | null>(null),
     [regionalHealth, setRegionalHealth] = useState<RegionalHealth | null>(null),
+    [monitorDate, setMonitorDate] = useState(''),
+    [monitorRegion, setMonitorRegion] = useState('All regions'),
     [view, setView] = useState<ViewMode>('monitor'),
     [methodOpen, setMethodOpen] = useState(false);
+  const monitorBounds = useMemo(() => {
+    if (!clinical || !ww || !cases || !mortality || !vaccination) return { min: '', max: '' };
+    return {
+      min: [clinical.meta.dateRange[0], ww.meta.dateRange[0], cases.meta.dateRange[0], mortality.meta.dateRange[0]].sort().at(-1)!,
+      max: [regionalCovid?.meta.dateRange[1] || '', cases.meta.dateRange[1], ww.meta.dateRange[1], mortality.meta.dateRange[1], vaccination.snapshots.at(-1)!.snapshotDate].sort().at(-1)!,
+    };
+  }, [clinical, ww, cases, mortality, vaccination, regionalCovid]);
+  const previousMonitorMax = useRef('');
+  useEffect(() => {
+    if (!monitorBounds.max) return;
+    const previous = previousMonitorMax.current;
+    setMonitorDate((date) => !date || date === previous ? monitorBounds.max : date);
+    previousMonitorMax.current = monitorBounds.max;
+  }, [monitorBounds.max]);
   useEffect(() => {
     const loadRegional = () => {
       fetch('/data/regional-covid-status.json', { cache: 'no-store' })
@@ -1419,7 +1400,7 @@ export default function Home() {
     return <main className="loading">Loading VaccEval surveillance data…</main>;
   return (
     <main className="app-shell">
-      <header className="topbar">
+      <header className={`topbar ${view === 'monitor' ? 'monitor-topbar' : ''}`}>
         <div className="brand">
           <span className="brand-mark">
             <Activity size={19} />
@@ -1449,9 +1430,12 @@ export default function Home() {
             Explore
           </button>
         </nav>
-        <div className="status">
+        {view === 'monitor' ? <div className="monitor-controls">
+          <label>Region<select value={monitorRegion} onChange={(event) => setMonitorRegion(event.target.value)}><option>All regions</option>{cases.regions.map((region) => <option key={region}>{region}</option>)}</select></label>
+          <label title="Each panel uses the latest observation on or before this date">Monitor date<input aria-label="Historical monitor date" type="date" min={monitorBounds.min} max={monitorBounds.max} value={monitorDate || monitorBounds.max} onChange={(event) => { if (event.target.value) setMonitorDate(event.target.value); }} /></label>
+        </div> : <div className="status">
           <span></span>Automated aggregate surveillance
-        </div>
+        </div>}
         <button className="method" onClick={() => setMethodOpen(true)}>
           Methodology
         </button>
@@ -1467,6 +1451,8 @@ export default function Home() {
           regionalCovid={regionalCovid}
           regionalError={regionalError}
           regionalHealth={regionalHealth}
+          monitorDate={monitorDate || monitorBounds.max}
+          region={monitorRegion}
         />
       ) : (
         <ExploreView clinical={clinical} ww={ww} cases={cases} regionalCovid={regionalCovid} regionalHealth={regionalHealth} regionalError={regionalError} />
