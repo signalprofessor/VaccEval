@@ -610,6 +610,12 @@ footer {
 .coverage-matrix th,.coverage-matrix td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:right}
 .coverage-matrix th:first-child{text-align:left}
 .coverage-matrix thead th{font-size:12px;color:var(--muted)}
+.coverage-matrix td{white-space:nowrap}
+.coverage-slash{color:var(--muted);padding:0 2px}
+.coverage-dates{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;color:var(--muted);font-size:12px;margin-bottom:6px}
+.coverage-details{color:var(--muted);font-size:12px;line-height:1.5;margin-top:6px}
+.coverage-details summary{cursor:pointer}
+.coverage-details p{margin:8px 0 0}
 .coverage-unavailable{font-size:14px;color:var(--muted);padding:10px 0;line-height:1.5}
 .regional-interpretation{margin-top:7px;color:var(--muted);font-size:12px}
 .regional-interpretation summary{cursor:pointer}

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
-import { vaccinationAt } from './vaccination-data.ts';
+import { vaccinationAt, vaccinationSeason, covidCoverageAt, influenzaCoverageAt } from './vaccination-data.ts';
+import { influenzaCoverage } from './influenza-vaccination.ts';
 
 const snapshots = ['2026-12-03', '2026-02-05', '2026-11-26'].map((snapshotDate) => ({ snapshotDate, sourceUpdatedAt: snapshotDate, records: [] }));
 const data = { meta: { generatedAt: '', scope: '' }, snapshots };
@@ -11,3 +12,20 @@ assert.equal(vaccinationAt(data, '2026-12-03').snapshotDate, '2026-12-03');
 assert.equal(vaccinationAt(data, '2026-12-09').snapshotDate, '2026-12-03');
 assert.equal(snapshots[0].snapshotDate, '2026-12-03');
 console.log('Vaccination historical cutoffs, exact snapshot dates and unsorted inputs verified.');
+
+assert.equal(vaccinationSeason('2026-08-31'), '2025–2026');
+assert.equal(vaccinationSeason('2026-09-01'), '2026–2027');
+assert.equal(covidCoverageAt(data, '2026-08-31').snapshotDate, '2026-02-05');
+assert.equal(covidCoverageAt(data, '2026-10-27'), null, 'Never carry last winter into the new campaign');
+assert.equal(covidCoverageAt(data, '2026-12-01').snapshotDate, '2026-11-26');
+assert.equal(influenzaCoverageAt(influenzaCoverage, '2026-05-21'), null, 'No future publication during replay');
+const historicalFlu = influenzaCoverageAt(influenzaCoverage, '2026-05-22');
+assert.equal(historicalFlu.publishedAt, '2026-05-22');
+assert.deepEqual(historicalFlu.records.map((row) => [row.region, row.ageGroup, row.percent]), [['Östergötland', '65+', 68], ['Jönköping', '65+', 74], ['Kalmar', '65+', 64]]);
+assert.equal(influenzaCoverageAt(influenzaCoverage, '2026-08-31'), historicalFlu);
+assert.equal(influenzaCoverageAt(influenzaCoverage, '2026-09-01'), null, 'Previous-season flu is not current coverage');
+assert.equal(influenzaCoverageAt(influenzaCoverage, '2026-12-09'), null);
+assert.equal(historicalFlu.records.find((row) => row.ageGroup === '65–74'), undefined, 'Do not substitute a broader age group');
+const futureMeasurement = { ...historicalFlu, publishedAt: '2026-05-01', measurementDate: '2026-06-01' };
+assert.equal(influenzaCoverageAt([futureMeasurement], '2026-05-22'), null);
+console.log('Campaign boundaries, influenza publication cutoffs and exact age groups verified.');

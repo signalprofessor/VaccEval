@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import RegionalCovidPanel from './RegionalCovidPanel';
 import RegionSymbols from './RegionSymbols';
 import VaccinationPanel from './VaccinationPanel';
-import { vaccinationAt, type VaccinationData } from './vaccination-data';
+import { covidCoverageAt, type VaccinationData } from './vaccination-data';
 import RegionalCovidExplorer from './RegionalCovidExplorer';
 import ExploreSourceSelect, { type ExploreMode } from './ExploreSourceSelect';
 import type { RegionalCovid, RegionalHealth } from './regional-covid-data';
@@ -431,7 +431,7 @@ function MonitorView({
       };
     });
   const clinicalEnd = clinical.series.filter((d) => d.date <= monitorDate).map((d) => d.date).sort().at(-1) || clinical.meta.dateRange[0];
-  const vaccine = vaccinationAt(vaccination, monitorDate);
+  const vaccine = covidCoverageAt(vaccination, monitorDate);
   const mortalityLatest = mortality.series.filter((d) => d.date <= monitorDate).map((d) => d.date).sort().at(-1) || mortality.meta.dateRange[0];
   const mortalityCards = mortality.series
     .filter((d) => d.date === mortalityLatest && (region === 'All regions' || d.region === region))
@@ -496,7 +496,7 @@ function MonitorView({
     },
     {
       id: 'fhm_covid_vaccination',
-      name: 'Vaccination',
+      name: 'Vaccination (COVID-19)',
       date: vaccine?.snapshotDate || null,
       state: vaccine ? (ageDays(vaccine.snapshotDate) > 90 ? 'Seasonal pause' : 'Current') : 'Not available',
       note: 'FHM / NVR',
