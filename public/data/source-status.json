@@ -1,36 +1,36 @@
 {
   "meta": {
-    "checkedAt": "2026-12-14T10:46:15Z",
+    "checkedAt": "2026-12-15T16:48:04Z",
     "hasWarnings": true
   },
   "sources": {
     "slu_seec_wastewater": {
       "name": "Wastewater",
       "state": "unavailable",
-      "checkedAt": "2026-12-14T10:46:15Z",
+      "checkedAt": "2026-12-15T16:48:04Z",
       "lastSuccessfulCheck": null,
       "message": "Source could not be refreshed; previous validated data retained."
     },
     "scb_weekly_deaths": {
       "name": "All-cause mortality",
       "state": "available",
-      "checkedAt": "2026-12-14T10:46:15Z",
-      "lastSuccessfulCheck": "2026-12-14T10:46:15Z",
+      "checkedAt": "2026-12-15T16:48:04Z",
+      "lastSuccessfulCheck": "2026-12-15T16:48:04Z",
       "message": null
     },
     "fhm_covid_vaccination": {
       "name": "Vaccination",
-      "state": "unavailable",
-      "checkedAt": "2026-12-14T10:46:15Z",
-      "lastSuccessfulCheck": "2026-12-10T11:16:22Z",
-      "message": "Source could not be refreshed; previous validated data retained."
+      "state": "available",
+      "checkedAt": "2026-12-15T16:48:04Z",
+      "lastSuccessfulCheck": "2026-12-15T16:48:04Z",
+      "message": null
     },
     "fhm_reported_virus_cases": {
       "name": "Reported cases",
-      "state": "unavailable",
-      "checkedAt": "2026-12-14T10:46:15Z",
-      "lastSuccessfulCheck": "2026-12-10T11:16:22Z",
-      "message": "Source could not be refreshed; previous validated data retained."
+      "state": "available",
+      "checkedAt": "2026-12-15T16:48:04Z",
+      "lastSuccessfulCheck": "2026-12-15T16:48:04Z",
+      "message": null
     }
   }
 }
