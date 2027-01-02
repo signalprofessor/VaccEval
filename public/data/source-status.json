@@ -1,35 +1,35 @@
 {
   "meta": {
-    "checkedAt": "2027-01-01T03:48:18Z",
+    "checkedAt": "2027-01-02T03:28:38Z",
     "hasWarnings": true
   },
   "sources": {
     "slu_seec_wastewater": {
       "name": "Wastewater",
       "state": "unavailable",
-      "checkedAt": "2027-01-01T03:48:18Z",
+      "checkedAt": "2027-01-02T03:28:38Z",
       "lastSuccessfulCheck": null,
       "message": "Source could not be refreshed; previous validated data retained."
     },
     "scb_weekly_deaths": {
       "name": "All-cause mortality",
       "state": "available",
-      "checkedAt": "2027-01-01T03:48:18Z",
-      "lastSuccessfulCheck": "2027-01-01T03:48:18Z",
+      "checkedAt": "2027-01-02T03:28:38Z",
+      "lastSuccessfulCheck": "2027-01-02T03:28:38Z",
       "message": null
     },
     "fhm_covid_vaccination": {
       "name": "Vaccination",
       "state": "available",
-      "checkedAt": "2027-01-01T03:48:18Z",
-      "lastSuccessfulCheck": "2027-01-01T03:48:18Z",
+      "checkedAt": "2027-01-02T03:28:38Z",
+      "lastSuccessfulCheck": "2027-01-02T03:28:38Z",
       "message": null
     },
     "fhm_reported_virus_cases": {
       "name": "Reported cases",
       "state": "available",
-      "checkedAt": "2027-01-01T03:48:18Z",
-      "lastSuccessfulCheck": "2027-01-01T03:48:18Z",
+      "checkedAt": "2027-01-02T03:28:38Z",
+      "lastSuccessfulCheck": "2027-01-02T03:28:38Z",
       "message": null
     }
   }
